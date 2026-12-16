@@ -80,7 +80,7 @@ export function isBossActive(schedule: BossSchedule, from = Date.now(), activeMi
 /**
  * Identifica o ciclo de confirmação atual de um evento recorrente.
  *
- * Não existe cron no projeto (só Hosting + RTDB, sem Cloud Functions), então o
+ * Não existe cron no projeto (só RTDB, sem Cloud Functions), então o
  * reset não é um job que roda às 16:00 — é a própria chave que muda sozinha
  * nesse instante. Antes do reset, o ciclo é a semana anterior; depois, a
  * semana atual. Confirmações antigas ficam no banco sob a chave velha, só não

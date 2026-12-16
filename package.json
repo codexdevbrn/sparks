@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "fb:login": "firebase login",
     "deploy:rules": "firebase deploy --only database",
-    "deploy": "npm run build && firebase deploy"
+    "deploy": "npm run deploy:rules"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

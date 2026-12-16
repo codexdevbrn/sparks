@@ -10,8 +10,7 @@ import { auth } from './firebase'
  * Vai junto o ID token de quem está logado: a rota só aceita membro aprovado.
  * Sem isso ela seria um canal de spam aberto a quem descobrisse o endereço.
  *
- * Se a rota não existir (site publicado só no Firebase Hosting, que não roda
- * função nenhuma) ou o webhook não estiver configurado, a chamada falha em
+ * Se a rota não existir (fora da Vercel, como no `npm run dev`) ou o webhook não estiver configurado, a chamada falha em
  * silêncio: nenhuma tela depende do resultado.
  */
 export async function notifyDiscord(content: string): Promise<void> {

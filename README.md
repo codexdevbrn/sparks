@@ -4,7 +4,7 @@ Site interno da guild: filas de interesse nas peças de set, anúncios da lidera
 agenda de eventos com confirmação de presença e gestão de membros.
 
 Stack: React 19 + TypeScript + Vite + Tailwind 4, Firebase (Auth Google + **Realtime
-Database** + Hosting).
+Database), site hospedado na Vercel.
 
 ---
 
@@ -77,7 +77,7 @@ de ser histórico.
 
 **Eventos fixados e recorrentes.** Um evento pode ser fixado — fica sempre acima dos demais
 na agenda — e pode se repetir toda semana no mesmo dia e horário, em vez de ter uma data
-fixa. Não há Cloud Functions no projeto (só Hosting + RTDB + Auth), então a "próxima
+fixa. Não há Cloud Functions no projeto (só RTDB + Auth), então a "próxima
 ocorrência" de um evento recorrente não é gravada: é recalculada no navegador a partir do
 dia da semana e do horário salvos, e nunca cai para "já aconteceu".
 
@@ -134,9 +134,9 @@ função só aceita membro aprovado — `pending` recebe 403. A verificação n�
 account: a função lê `members/{uid}/role` na API REST do RTDB **com o token de quem
 chamou**, e é o banco que recusa token forjado ou expirado.
 
-Essa integração **só funciona publicada na Vercel**. No Firebase Hosting (que só serve
-arquivo estático, sem função nenhuma) a rota `/api/discord` não existe, e o aviso
-simplesmente falha em silêncio — o resto do site continua funcionando normal.
+Essa integração **só funciona publicada na Vercel**. Sem a função (no `npm run dev`, por
+exemplo) a rota `/api/discord` não existe, e o aviso simplesmente falha em silêncio — o
+resto do site continua funcionando normal.
 
 **Convite.** Em Membros, o admin tem um botão que copia o link do site — pra mandar pra
 quem vai entrar. A aprovação continua manual (ver "Acesso" acima); isso só evita ter que
@@ -220,12 +220,14 @@ aprova e promove todo mundo pela interface.
 
 ### 6. Deploy
 
-```bash
-npm run deploy
-```
+O site é publicado pela **Vercel**, automaticamente a cada push na `main` — não há
+comando de deploy do site. As variáveis `VITE_*` do `.env.local` precisam estar
+cadastradas como env vars do projeto na Vercel.
 
-Depois adicione o domínio do Hosting em **Authentication → Settings → Domínios
-autorizados**, senão o login com Google é bloqueado em produção.
+`npm run deploy` só publica as regras do banco (o mesmo que `npm run deploy:rules`).
+
+Adicione o domínio da Vercel em **Authentication → Settings → Domínios autorizados** no
+Firebase, senão o login com Google é bloqueado em produção.
 
 ---
 
@@ -297,7 +299,7 @@ Duas reordenações simultâneas em pontos diferentes da mesma fila não se atro
 | `npm run build` | typecheck + build de produção em `dist/` |
 | `npm run fb:login` | autentica o Firebase CLI (uma vez por máquina) |
 | `npm run deploy:rules` | publica só `database.rules.json` |
-| `npm run deploy` | build + publica regras e site |
+| `npm run deploy` | publica as regras (o site sai pela Vercel a cada push na `main`) |
 
 ---
 
