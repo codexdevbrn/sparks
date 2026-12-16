@@ -276,37 +276,6 @@ export type Rsvp = {
   updatedAt?: number
 }
 
-/* ---------------- status no MuEliteWars (scraper externo) ---------------- */
-
-/**
- * Situação de um personagem da guild no site oficial, lida por um scraper que
- * roda fora do app (GitHub Actions, ver `scripts/scrape-mu.mjs`) porque o
- * navegador do jogador não consegue buscar isso direto — o site não libera
- * CORS. O scraper escreve aqui; o app só lê, em tempo real.
- */
-export type MuCharStatus = {
-  id: string
-  name: string
-  charClass: string
-  level: number
-  resets: number
-  online: boolean
-  map: string
-  x: number
-  y: number
-  /** uid do membro casado por nick, quando existe um membro com esse nick. */
-  uid: string | null
-  updatedAt?: number
-}
-
-export type MuStatus = {
-  updatedAt: number
-  guild: string
-  online: number
-  total: number
-  chars: Record<string, Omit<MuCharStatus, 'id'>>
-}
-
 /* ---------------- catálogo de bosses ---------------- */
 
 /**

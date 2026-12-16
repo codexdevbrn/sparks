@@ -87,18 +87,6 @@ ocorrência**: as respostas vivem em `rsvpCycles/{eventId}/{cicloId}`, e o id do
 exatamente nesse instante, então a troca de chave já é o reset — sem job, sem cron. Ciclos
 antigos continuam no banco, só saem da tela.
 
-**Online agora.** A página **Online** mostra quem da guild está logado no MuEliteWars
-neste momento, com classe, level e o mapa + coordenada de cada um — pra saber com quem
-contar pra uma corrida rápida sem precisar perguntar no chat. O navegador do jogador não
-consegue buscar isso direto no site oficial (ele não libera CORS), então um robô externo
-(GitHub Actions, ver `scripts/scrape-mu.mjs`) busca a página da guild em muelitewars.com a
-cada 10 minutos e grava o resultado no banco; o app só lê, em tempo real. É opcional —
-sem configurar o robô, a página mostra que ainda não há dados, e o resto do site funciona
-normal. Setup em [Status ao vivo do MuEliteWars](#7-status-ao-vivo-do-muelitewars-opcional).
-
-O próprio **Perfil** também mostra esse status, quando o nick do app bate com o nome do
-personagem no jogo: classe, level, resets e onde o personagem está agora.
-
 **Ranking de presença.** Além do ranking de quem mais recebeu (em Histórico), a mesma
 página mostra quem mais confirma presença nos eventos — soma "vou" em eventos de data
 fixa e em cada ciclo semanal de evento recorrente, então um Castle Siege confirmado toda
@@ -239,28 +227,6 @@ npm run deploy
 Depois adicione o domínio do Hosting em **Authentication → Settings → Domínios
 autorizados**, senão o login com Google é bloqueado em produção.
 
-### 7. Status ao vivo do MuEliteWars (opcional)
-
-O robô que preenche a página **Online** roda no GitHub Actions do próprio repositório,
-não em algum servidor à parte. Ele precisa de uma credencial de admin do Firebase (que
-ignora as regras do banco, porque quem escreve ali não é um membro logado) guardada como
-secret do repositório:
-
-1. **Console do Firebase** → ⚙️ **Configurações do projeto** → **Contas de serviço** →
-   **Gerar nova chave privada**. Baixa um `.json` — guarde-o, ele dá acesso total ao
-   projeto, não é algo pra commitar ou compartilhar.
-2. No GitHub, **Settings → Secrets and variables → Actions → New repository secret**:
-   - Nome: `FIREBASE_SERVICE_ACCOUNT`
-   - Valor: o conteúdo inteiro do `.json` baixado.
-3. Pronto — o workflow `.github/workflows/scrape-mu.yml` já roda a cada 10 minutos.
-   Pra forçar uma rodada sem esperar, **Actions → Scrape status MuEliteWars → Run
-   workflow**.
-
-Por padrão ele busca a guild `Sparks`; se o nome for outro, mude `MU_GUILD_NAME` no
-workflow. Pra rodar na sua máquina em vez do Actions: `npm run scrape:mu`, com
-`FIREBASE_SERVICE_ACCOUNT` (o mesmo JSON, numa variável de ambiente) e opcionalmente
-`FIREBASE_DATABASE_URL` no ambiente.
-
 ---
 
 ## Estrutura de dados
@@ -285,9 +251,6 @@ rsvps/{eventId}/{uid}             presença em evento de data fixa: going | mayb
 rsvpCycles/{eventId}/{cicloId}/{uid}
                                   presença em evento recorrente; cicloId muda
                                   sozinho 1h antes de cada ocorrência
-muStatus                          updatedAt, guild, online, total,
-                                  chars/{nome}: classe, level, resets, online,
-                                  map, x, y, uid (casado por nick)
 bosses/{id}                       nome, notes (opcional),
                                   schedules: [{ weekday?, hour, minute }, ...]
 guildRules                        body, updatedBy, updatedAt -- um no so
@@ -306,7 +269,6 @@ shouts/{id}                       uid, nick, text, createdAt
 | `events` | admin |
 | `rsvps/{eventId}/{uid}` | o próprio membro |
 | `rsvpCycles/{eventId}/{cicloId}/{uid}` | o próprio membro |
-| `muStatus` | ninguém pelo cliente — só o robô do GitHub Actions, com credencial de admin que ignora as regras |
 | `bosses` | admin |
 | `guildRules` | admin |
 | `polls` | admin |
@@ -336,7 +298,6 @@ Duas reordenações simultâneas em pontos diferentes da mesma fila não se atro
 | `npm run fb:login` | autentica o Firebase CLI (uma vez por máquina) |
 | `npm run deploy:rules` | publica só `database.rules.json` |
 | `npm run deploy` | build + publica regras e site |
-| `npm run scrape:mu` | roda o robô de status do MuEliteWars localmente (ver setup [passo 7](#7-status-ao-vivo-do-muelitewars-opcional)) |
 
 ---
 
@@ -357,9 +318,3 @@ Duas reordenações simultâneas em pontos diferentes da mesma fila não se atro
   fuso explicitamente.
 - **Sem emulador no fluxo padrão.** `firebase.json` já tem as portas; para usar, aponte o
   SDK para os emuladores em `src/lib/firebase.ts`.
-- **O status do MuEliteWars depende do layout do site deles não mudar.** O scraper lê a
-  tabela de perfil por regex, não por API — não existe uma. Se o site mudar o HTML, o job
-  do GitHub Actions passa a falhar (aparece vermelho em **Actions**) até alguém ajustar
-  `scripts/scrape-mu.mjs`; a página **Online** simplesmente para de atualizar, não quebra.
-  O intervalo de 10 minutos também é de propósito: mais frequente que isso pesa no
-  servidor deles sem necessidade real.

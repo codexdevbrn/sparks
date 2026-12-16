@@ -314,15 +314,6 @@
       }
     },
 
-    // ---------------- status no MuEliteWars ----------------
-    // Escrito por um scraper externo (GitHub Actions, ver
-    // scripts/scrape-mu.mjs) com credencial de servico do Firebase Admin, que
-    // ignora as regras. Nenhum cliente escreve aqui -- so le.
-    "muStatus": {
-      ".read": "auth != null && (root.child('members/' + auth.uid + '/role').val() === 'member' || root.child('members/' + auth.uid + '/role').val() === 'admin')",
-      ".write": false
-    },
-
     // ---------------- presenca em eventos recorrentes ----------------
     // Mesma coisa que 'rsvps', com uma camada a mais: o ciclo semanal. A
     // chave do ciclo muda sozinha 1h antes de cada ocorrencia (ver
